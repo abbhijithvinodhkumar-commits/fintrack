@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,10 +23,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "local-dev-only-key")     # 2. replaces the old line
 
-DEBUG = "RENDER" not in os.environ                                  # 3. replaces DEBUG = True
-
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".onrender.com"]         # 4. replaces ALLOWED_HOSTS = []
-
+DEBUG = "VERCEL" not in os.environ
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".vercel.app"]
 # Application definition
 
 INSTALLED_APPS = [
@@ -79,7 +78,8 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
-
+if "DATABASE_URL" in os.environ:
+    DATABASES["default"] = dj_database_url.config()
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators

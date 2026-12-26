@@ -8,6 +8,8 @@ django = "*"
 requests = "*"
 whitenoise = "*"
 gunicorn = "*"
+dj-database-url = "*"
+psycopg = {extras = ["binary"], version = "*"}
 
 [dev-packages]
 
