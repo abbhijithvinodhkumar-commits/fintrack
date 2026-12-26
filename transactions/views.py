@@ -14,26 +14,32 @@ def home(request):
         
         form = transactionform(request.POST)
         if form.is_valid():
-            form.save()
+            if form.is_valid():
+                item = form.save(commit=False)
+                item.user = request.user
+                item.save()
            
         else:
             print(form.errors)
         
-    transactions=transaction.objects.all()
-    balance = (transaction.objects.filter(transaction='IN').aggregate(Sum('amount'))['amount__sum'] or 0) - (transaction.objects.filter(transaction='EX').aggregate(Sum('amount'))['amount__sum'] or 0)            
-    
+    transactions = transaction.objects.filter(user=request.user)
+    balance = (
+         (transaction.objects.filter(user=request.user, transaction='IN').aggregate(Sum('amount'))['amount__sum'] or 0)
+        -
+        (transaction.objects.filter(user=request.user, transaction='EX').aggregate(Sum('amount'))['amount__sum'] or 0)
+    )  
     return render(request,'index.html',{'form':form,'transactions':transactions,'balance':balance})
 @login_required
 def expenses(request):
-    expenses=transaction.objects.filter(transaction='EX')
+    expenses = transaction.objects.filter(user=request.user, transaction='EX')
     return render(request,'expenses.html',{'expenses':expenses})
 @login_required
 def income(request):
-    income=transaction.objects.filter(transaction='IN')
+    income=transaction.objects.filter(user=request.user,transaction='IN')
     return render(request,'income.html',{'income':income})
 @login_required
 def delete(request,id):
-    item=transaction.objects.get(id=id)
+    item=transaction.objects.get(user=request.user,id=id)
     item.delete()
     return redirect('home')
 @login_required

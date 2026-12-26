@@ -1,7 +1,13 @@
 from django.db import models
+from django.conf import settings
 from django.utils import timezone
 
 class transaction(models.Model):
+    user = models.ForeignKey(
+    settings.AUTH_USER_MODEL,
+    on_delete=models.CASCADE,
+    
+    )
     amount= models.DecimalField(max_digits=244,decimal_places=2)
     TYPE_CHOICE=[
         ('IN','income'),
