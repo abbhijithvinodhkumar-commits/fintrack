@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'transactions/style.css' %}">
+
+    <title>Income | FinTrack</title>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+    <div class="sidebar-logo">
+        <div class="logo-icon">F</div>
+        <h2>FinTrack</h2>
+    </div>
+
+    <p class="nav-heading">WORKSPACE</p>
+
+    <nav class="sidebar-nav">
+        <a href="/app/home" class="nav-link">
+            <span class="nav-icon">⌂</span>
+            Overview
+        </a>
+
+        <a href="/app/income" class="nav-link active">
+            <span class="nav-icon">↗</span>
+            Income
+        </a>
+
+        <a href="/app/expenses" class="nav-link">
+            <span class="nav-icon">↘</span>
+            Expenses
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <p>PERSONAL FINANCE</p>
+        <span>Track. Manage. Grow.</span>
+    </div>
+
+</aside>
+
+    <main class="main-content income-page">
+
+        <header class="page-header">
+            <div>
+                <h1>Income</h1>
+                <p>Keep track of the money coming in.</p>
+            </div>
+        </header>
+
+        <section class="history-section">
+
+            <div class="section-heading">
+                <h2>Income transactions</h2>
+                <p>A record of all your income.</p>
+            </div>
+
+            <div class="transaction-header">
+                <span>Category</span>
+                <span>Date</span>
+                <span>Type</span>
+                <span>Amount</span>
+            </div>
+
+            {% for item in income %}
+
+                <div class="transaction">
+
+                    <span class="category">{{ item.category }}</span>
+
+                    <span class="date">{{ item.date }}</span>
+
+                    <span class="type">
+                        {{ item.get_transaction_display }}
+                    </span>
+
+                    <span class="amount">{{ item.amount }}</span>
+
+                </div>
+
+            {% empty %}
+
+                <p class="empty-state">No income transactions yet.</p>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

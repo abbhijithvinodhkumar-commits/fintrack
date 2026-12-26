@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'transactions/style.css' %}">
+
+    <title>Expenses | FinTrack</title>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <div class="logo-icon">F</div>
+            <h2>FinTrack</h2>
+        </div>
+
+        <p class="nav-heading">WORKSPACE</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="/app/home" class="nav-link">
+                <span class="nav-icon">⌂</span>
+                Overview
+            </a>
+
+            <a href="/app/income" class="nav-link">
+                <span class="nav-icon">↗</span>
+                Income
+            </a>
+
+            <a href="/app/expenses" class="nav-link active">
+                <span class="nav-icon">↘</span>
+                Expenses
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>PERSONAL FINANCE</p>
+            <span>Track. Manage. Grow.</span>
+        </div>
+
+    </aside>
+
+
+    <main class="main-content expense-page">
+
+        <header class="page-header">
+            <h1>Expenses</h1>
+            <p>Keep track of where your money goes.</p>
+        </header>
+
+
+        <section class="history-section">
+
+            <div class="section-heading">
+                <h2>Expense transactions</h2>
+                <p>A record of all your expenses.</p>
+            </div>
+
+            <div class="transaction-header">
+                <span>Category</span>
+                <span>Date</span>
+                <span>Type</span>
+                <span>Amount</span>
+            </div>
+
+            {% for item in expenses %}
+
+                <div class="transaction">
+
+                    <span class="category">
+                        {{ item.category }}
+                    </span>
+
+                    <span class="date">
+                        {{ item.date }}
+                    </span>
+
+                    <span class="type">
+                        {{ item.get_transaction_display }}
+                    </span>
+
+                    <span class="amount">
+                        {{ item.amount }}
+                    </span>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <p>No expenses yet.</p>
+                    <span>Your expense transactions will appear here.</span>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

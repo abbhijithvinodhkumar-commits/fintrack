@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'transactions/style.css' %}">
+
+    <title>FinTrack - Dashboard</title>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <div class="logo-icon">F</div>
+            <h2>FinTrack</h2>
+        </div>
+
+        <p class="nav-heading">MENU</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="/app/home" class="nav-link active">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </a>
+
+            <a href="/app/income" class="nav-link">
+                <span class="nav-icon">↗</span>
+                Income
+            </a>
+
+            <a href="/app/expenses" class="nav-link">
+                <span class="nav-icon">↙</span>
+                Expenses
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>PERSONAL FINANCE</p>
+            <span>Manage your money better.</span>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's your financial overview.</p>
+            </div>
+        </header>
+
+    <!-- CURRENCY SELECTOR -->
+    <div class="currency-section">
+        <label for="currency">Display currency:</label>
+
+        <select id="currency">
+            <option value="INR">₹ INR</option>
+            <option value="USD">$ USD</option>
+            <option value="KWD">د.ك KWD</option>
+            <option value="EUR">€ EUR</option>
+            <option value="GBP">£ GBP</option>
+        </select>
+    </div>
+        <!-- BALANCE CARD -->
+        <section class="balance-card">
+
+            <div>
+                <p class="balance-label">TOTAL BALANCE</p>
+                <h2 id="balance" data-inr="{{ balance }}">{{ balance }}</h2>
+                <p class="balance-subtitle">Your current available balance</p>
+            </div>
+
+            <div class="balance-icon">₹</div>
+
+        </section>
+
+
+        <!-- ADD TRANSACTION -->
+        <section class="form-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Add Transaction</h2>
+                    <p>Record your income or expenses.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="transaction-form">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="save-button">
+                    + Save Transaction
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- TRANSACTION HISTORY -->
+        <section class="history-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Transactions</h2>
+                    <p>Keep track of your financial activity.</p>
+                </div>
+            </div>
+
+
+            {% for item in transactions %}
+
+                <div class="transaction">
+
+                    <div class="transaction-details">
+
+                        <div class="transaction-icon">
+                            {{ item.category|first|upper }}
+                        </div>
+
+                        <div>
+                            <h3>{{ item.category }}</h3>
+                            <p>{{ item.date }}</p>
+                        </div>
+
+                    </div>
+
+                    <div class="transaction-actions">
+
+                        <div class="transaction-info">
+                            <span class="transaction-type">
+                                {{ item.get_transaction_display }}
+                            </span>
+
+                            <p class="transaction-amount" data-inr="{{ item.amount }}">
+                                 ₹ {{ item.amount }}
+                            </p>
+                        </div>
+
+                        <form action="{% url 'delete_transaction' item.id %}" method="POST">
+                            {% csrf_token %}
+                            <button type="submit" class="delete-button">
+                                Delete
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <p>No transactions yet.</p>
+                    <span>Your transactions will appear here.</span>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</div>
+</div>
+
+<script>
+    const currencySelect = document.getElementById('currency');
+
+    const currencySymbols = {
+        INR: '₹',
+        USD: '$',
+        KWD: 'د.ك',
+        EUR: '€',
+        GBP: '£'
+    };
+
+    currencySelect.addEventListener('change', function() {
+        const symbol = currencySymbols[this.value];
+
+        document.querySelector('.balance-icon').textContent = symbol;
+
+        document.querySelectorAll('.transaction-amount').forEach(function(amount) {
+            amount.textContent = symbol + ' ' + amount.textContent.replace(/^[₹$€£د.ك\s]+/, '');
+        });
+    });
+</script>
+<p id="rate-text">Loading rate...</p>
+
+<script>
+  const balance = document.getElementById("balance");
+  const rateText = document.getElementById("rate-text");
+  rateText.textContent = "";
+
+  function showAmounts(rate, currency) {
+    const decimals = currency === "KWD" ? 3 : 2;
+
+    balance.textContent = (Number(balance.dataset.inr) * rate).toFixed(decimals);
+
+    document.querySelectorAll(".transaction-amount").forEach(function(item) {
+      const converted = Number(item.dataset.inr) * rate;
+      item.textContent = currencySymbols[currency] + " " + converted.toFixed(decimals);
+    });
+  }
+
+  currencySelect.addEventListener("change", function() {
+    const currency = this.value;
+
+    if (currency === "INR") {
+      showAmounts(1, "INR");
+      rateText.textContent = "";
+      return;
+    }
+
+    fetch("{% url 'exchange_rate' %}?currency=" + currency)
+      .then(response => response.json())
+      .then(data => {
+        showAmounts(data.rate, currency);
+        rateText.textContent = "1 INR = " + data.rate + " " + currency;
+      });
+  });
+</script>
+</body>
+</html>
+</body>
+</html>
+
