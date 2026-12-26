@@ -25,6 +25,10 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "local-dev-only-key")     # 2. replace
 
 DEBUG = "VERCEL" not in os.environ
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".vercel.app"]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://fintrack-theta-ecru.vercel.app/",
+]
 # Application definition
 
 INSTALLED_APPS = [
