@@ -4,9 +4,10 @@ from .forms import transactionform
 from .models import transaction
 from django.db.models import Sum
 import requests
-from django.contrib.auth import login
+from django.contrib.auth import login,logout
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 @login_required
 def home(request):
     form=transactionform()
@@ -73,3 +74,7 @@ def signup(request):
         form = UserCreationForm()
 
     return render(request, 'signup.html', {'form': form})
+@require_POST
+def user_logout(request):
+    logout(request)
+    return redirect("login")
