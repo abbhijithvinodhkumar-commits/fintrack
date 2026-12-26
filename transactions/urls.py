@@ -7,4 +7,6 @@ urlpatterns=[
     path('income',views.income),
     path('delete/<int:id>/', views.delete, name='delete_transaction'),
     path('exchange_rate/', views.exchange, name='exchange_rate'),
+    path('login/', views.user_login, name='login'),
+    path('signup/', views.signup, name='signup'),
 ]
